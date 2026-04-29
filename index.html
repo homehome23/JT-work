@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joakim's Tools</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-app:     #0E1116;
+      --bg-deep:    #0A0D12;
+      --bg-surface: #13171F;
+      --bg-hover:   #161B25;
+      --border:     #1F2937;
+      --border-mid: #374151;
+      --border-hi:  #4B5563;
+      --text-pri:   #F3F4F6;
+      --text-sec:   #E5E7EB;
+      --text-muted: #94A3B8;
+      --text-dim:   #6B7280;
+      --amber:      #F59E0B;
+      --amber-dim:  #FCD34D;
+      --green:      #10B981;
+      --blue:       #60A5FA;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-sec);
+      min-height: 100vh;
+    }
+
+    /* ── Screens ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── Top nav ── */
+    .topnav {
+      display: flex; align-items: center;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      padding: .65rem 1.25rem;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      padding-right: 14px; margin-right: 14px;
+      border-right: 1px solid var(--border);
+    }
+    .brand:hover .brand-name { color: var(--amber); }
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 5px; background: var(--amber);
+      display: flex; align-items: center; justify-content: center;
+      color: #0A0D12; font-weight: 700; font-size: 11px; flex-shrink: 0;
+    }
+    .brand-name { font-size: 13px; font-weight: 600; letter-spacing: .03em; color: var(--text-sec); }
+    .crumbs { display: flex; align-items: center; gap: 7px; flex: 1; }
+    .crumb { font-size: 12px; color: var(--text-muted); cursor: pointer; }
+    .crumb:hover { color: var(--amber); }
+    .crumb.cur { color: var(--text-sec); font-weight: 500; cursor: default; }
+    .crumb-sep { color: var(--border-mid); font-size: 10px; }
+    .nav-status { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--text-dim); letter-spacing: .08em; font-family: monospace; }
+    .status-led { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+    /* ── Page body ── */
+    .body { padding: 1.25rem 1.5rem 2rem; max-width: 900px; }
+
+    .page-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 1.1rem; padding-bottom: .85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--text-pri); letter-spacing: -.02em; }
+    .page-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .page-meta { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .12em; font-family: monospace; }
+
+    /* ── Section label ── */
+    .sl {
+      font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+      letter-spacing: .14em; font-weight: 600; margin-bottom: .65rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sl::before { content: ''; width: 12px; height: 1px; background: var(--border-mid); }
+
+    /* ── Welcome stats ── */
+    .welcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.3rem; }
+    .welc-stat {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .8rem 1rem;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .wsi { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ws-l { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-family: monospace; }
+    .ws-v { font-size: 14px; font-weight: 600; color: var(--text-pri); margin-top: 2px; }
+
+    /* ── Category grid ── */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.3rem; }
+    .cat-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .85rem 1rem; cursor: pointer; position: relative;
+      transition: border-color .12s, background .12s;
+    }
+    .cat-card:hover { border-color: var(--amber); background: var(--bg-hover); }
+    .cat-card::after {
+      content: ''; position: absolute; top: 9px; right: 9px;
+      width: 5px; height: 5px;
+      border-right: 1px solid var(--border-hi); border-top: 1px solid var(--border-hi);
+      transform: rotate(45deg);
+    }
+    .cat-card:hover::after { border-color: var(--amber); }
+    .ci {
+      width: 30px; height: 30px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .55rem; border: 1px solid;
+    }
+    .cat-name { font-size: 13px; font-weight: 600; color: var(--text-sec); margin-bottom: 2px; }
+    .cat-sub { font-size: 11px; color: var(--text-dim); font-family: monospace; }
+
+    /* ── Tool grid ── */
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 1.3rem; }
+    .tool-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .85rem 1rem; cursor: pointer;
+      display: flex; flex-direction: column;
+      transition: border-color .12s, background .12s;
+    }
+    .tool-card:hover { border-color: var(--amber); background: var(--bg-hover); }
+    .tool-card.disabled { opacity: .5; cursor: not-allowed; }
+    .tool-card.disabled:hover { border-color: var(--border); background: var(--bg-surface); }
+    .tool-name { font-size: 13px; font-weight: 600; color: var(--text-sec); margin-bottom: 4px; }
+    .tool-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; flex: 1; }
+
+    .badge {
+      display: inline-flex; align-items: center; font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 3px; margin-top: 8px; align-self: flex-start;
+      font-family: monospace; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .b-active { background: rgba(245,158,11,.12); color: var(--amber); border: 1px solid rgba(245,158,11,.3); }
+    .b-soon   { background: var(--border); color: var(--text-dim); border: 1px solid var(--border-mid); }
+
+    /* ── Packing repair tool ── */
+    .pr-hdr {
+      display: flex; align-items: center; gap: 12px;
+      padding: .9rem 1rem; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg-deep); margin-bottom: .85rem;
+    }
+    .pr-icon {
+      width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pr-title { font-size: 16px; font-weight: 600; color: var(--text-pri); letter-spacing: -.01em; }
+    .pr-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: monospace; }
+    .pr-spec { margin-left: auto; text-align: right; }
+    .pr-spec-l { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; font-family: monospace; }
+    .pr-spec-v { font-size: 13px; color: var(--amber); font-weight: 600; margin-top: 2px; font-family: monospace; }
+
+    /* ── Config panel ── */
+    .cfg-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: .75rem; overflow: hidden; }
+    .panel-head {
+      padding: .5rem .9rem; background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-head-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .14em; font-weight: 600; flex: 1; }
+    .panel-head-id { font-size: 10px; color: var(--text-dim); font-family: monospace; }
+    .panel-body { padding: .85rem 1rem; }
+    .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .fl { display: flex; flex-direction: column; gap: 4px; }
+    .fl-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-family: monospace; }
+    .fl input, .fl select {
+      background: var(--bg-deep); border: 1px solid var(--border);
+      border-radius: 5px; padding: 7px 10px; font-size: 13px;
+      color: var(--text-sec); width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      -moz-appearance: textfield;
+    }
+    .fl input::-webkit-outer-spin-button,
+    .fl input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .fl input:focus, .fl select:focus { outline: none; border-color: var(--amber); background: var(--bg-surface); }
+    .fl input.wi { border-color: var(--blue); background: rgba(96,165,250,.08); color: #93C5FD; font-weight: 500; }
+
+    /* ── Control bar ── */
+    .ctrlbar {
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+      padding: .55rem .9rem; background: var(--bg-deep);
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: .75rem;
+    }
+    .xbtn {
+      padding: 5px 11px; border: 1px solid var(--border-mid); border-radius: 5px;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+      background: var(--bg-surface); color: var(--text-sec);
+      font-family: inherit;
+    }
+    .xbtn:hover { border-color: var(--amber); color: var(--amber); }
+    .xbtn.rm:hover { border-color: #EF4444; color: #EF4444; }
+    .tog {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--text-muted); cursor: pointer;
+      padding: 5px 10px; border: 1px solid var(--border-mid);
+      border-radius: 5px; background: var(--bg-surface); font-family: inherit;
+    }
+    .tog.on { color: var(--amber); border-color: var(--amber); background: rgba(245,158,11,.08); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-mid); flex-shrink: 0; }
+    .dot.on { background: var(--green); box-shadow: 0 0 4px var(--green); }
+
+    /* ── Metric cards ── */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: .85rem; }
+    .met {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: .7rem .9rem .7rem 1rem;
+      position: relative; overflow: hidden;
+    }
+    .met::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+    .met.gr::before { background: var(--green); }
+    .met.bl::before { background: var(--blue); }
+    .met.am::before { background: var(--amber); }
+    .met-l { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; margin-bottom: 4px; font-family: monospace; }
+    .met-v { font-size: 18px; font-weight: 600; color: var(--text-pri); font-family: monospace; }
+
+    /* ── Table card ── */
+    .tcard { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .th {
+      display: flex; align-items: center; padding: .5rem .9rem;
+      border-bottom: 1px solid var(--border); background: var(--bg-deep); gap: 8px;
+    }
+    .th-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .14em; font-weight: 600; flex: 1; }
+    .th-id { font-size: 10px; color: var(--text-dim); font-family: monospace; }
+    .tscroll { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    thead th {
+      font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+      letter-spacing: .08em; font-weight: 600; padding: 7px 5px;
+      text-align: left; border-bottom: 1px solid var(--border);
+      white-space: nowrap; background: #0E1116; font-family: monospace;
+    }
+    thead th:first-child { padding-left: 1rem; }
+    thead th.rc { text-align: center; }
+    thead th.rr { text-align: right; padding-right: 1rem; }
+    tbody td {
+      padding: 6px 5px; vertical-align: middle;
+      font-size: 12px; color: var(--text-muted);
+      border-bottom: .5px solid #1A1F29;
+    }
+    tbody td:first-child { padding-left: 1rem; }
+    tbody td:last-child { padding-right: 1rem; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg-hover); }
+
+    .tcard-footer {
+      display: flex; align-items: center; padding: .65rem 1rem;
+      border-top: 1px solid var(--border-mid); background: var(--bg-deep);
+    }
+    .tcard-footer-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .12em; font-family: monospace; flex: 1; }
+    .tcard-footer-val { font-size: 15px; font-weight: 700; color: var(--amber); font-family: monospace; }
+
+    .section-gap { height: .85rem; }
+
+    /* ── Table inputs ── */
+    .ni {
+      background: var(--bg-deep); border: 1px solid var(--border);
+      border-radius: 4px; padding: 5px 7px; font-size: 12px;
+      font-family: monospace; color: var(--text-sec); width: 100%;
+      -moz-appearance: textfield; text-align: center;
+    }
+    .ni::-webkit-outer-spin-button, .ni::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .ni:focus { outline: none; border-color: var(--amber); background: var(--bg-surface); }
+    .ni.nm {
+      font-family: inherit; font-weight: 500; text-align: left;
+      border-color: transparent; background: transparent; color: var(--text-sec);
+    }
+    .ni.nm:hover { border-color: var(--border-mid); background: var(--bg-deep); }
+    .ni.nm:focus { border-color: var(--amber); background: var(--bg-deep); }
+    .ni.wa { border-color: var(--amber); background: rgba(245,158,11,.1); color: var(--amber-dim); }
+    .ni.ia { border-color: var(--blue); background: rgba(96,165,250,.08); color: #93C5FD; }
+
+    .tv { text-align: right; font-weight: 600; color: var(--text-pri); white-space: nowrap; padding-right: 8px !important; font-family: monospace; }
+    .rb {
+      display: inline-block; padding: 2px 7px; font-size: 9px; font-weight: 600;
+      font-family: monospace; border: 1px solid var(--border-mid); border-radius: 3px;
+      cursor: pointer; background: var(--bg-deep); color: var(--text-dim);
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .rb:hover { border-color: #9CA3AF; color: var(--text-sec); }
+    .rb.on { border-color: var(--amber); background: rgba(245,158,11,.1); color: var(--amber); }
+
+    /* ── Export bar ── */
+    .expbar {
+      display: flex; align-items: center; gap: 8px; padding: .65rem .9rem;
+      background: var(--bg-deep); border: 1px solid var(--border);
+      border-radius: 8px; margin-top: .75rem;
+    }
+    .exp-lbl { font-size: 10px; color: var(--text-dim); flex: 1; font-family: monospace; text-transform: uppercase; letter-spacing: .1em; }
+    .ebtn {
+      padding: 6px 16px; border: 1px solid var(--amber); border-radius: 5px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      background: rgba(245,158,11,.1); color: var(--amber); font-family: inherit;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .ebtn:hover { background: rgba(245,158,11,.2); }
+    .toast {
+      display: none; font-size: 10px; color: var(--green); padding: 4px 9px;
+      border: 1px solid var(--green); border-radius: 4px;
+      background: rgba(16,185,129,.1); font-family: monospace;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     HOME
+════════════════════════════════ -->
+<div id="s-home" class="screen active">
+  <div class="topnav">
+    <div class="brand" onclick="goTo('s-home')">
+      <div class="brand-mark">JT</div>
+      <div class="brand-name">JOAKIM'S TOOLS</div>
+    </div>
+    <div class="crumbs"><span class="crumb cur">Home</span></div>
+    <div class="nav-status"><span class="status-led"></span>SYSTEM OK</div>
+  </div>
+  <div class="body">
+    <div class="page-head">
+      <div>
+        <div class="page-title">Welcome back</div>
+        <div class="page-sub">Engineering calculators · reference data · conversion utilities</div>
+      </div>
+      <div class="page-meta">v1.4 · 2026</div>
+    </div>
+
+    <div class="welcome-grid">
+      <div class="welc-stat">
+        <div class="wsi" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l3 3 7-7" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="ws-l">Active tools</div><div class="ws-v">1 of 6</div></div>
+      </div>
+      <div class="welc-stat">
+        <div class="wsi" style="background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#60A5FA" stroke-width="1.4"/><path d="M7 4.5v2.5l1.5 1" stroke="#60A5FA" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="ws-l">Last used</div><div class="ws-v">Packing repair</div></div>
+      </div>
+    </div>
+
+    <div class="sl">Categories</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="goTo('s-calc')">
+        <div class="ci" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="#F59E0B"/><rect x="8" y="1" width="5" height="5" rx="1" fill="#F59E0B"/><rect x="1" y="8" width="5" height="5" rx="1" fill="#F59E0B"/><rect x="8" y="8" width="5" height="5" rx="1" fill="#F59E0B"/></svg>
+        </div>
+        <div class="cat-name">Calculations</div>
+        <div class="cat-sub">3 TOOLS</div>
+      </div>
+      <div class="cat-card" onclick="goTo('s-ref')">
+        <div class="ci" style="background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.25)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="10" height="1.4" rx=".7" fill="#60A5FA"/><rect x="2" y="6" width="7" height="1.4" rx=".7" fill="#60A5FA"/><rect x="2" y="10" width="8" height="1.4" rx=".7" fill="#60A5FA"/></svg>
+        </div>
+        <div class="cat-name">Reference</div>
+        <div class="cat-sub">2 TOOLS</div>
+      </div>
+      <div class="cat-card" onclick="goTo('s-conv')">
+        <div class="ci" style="background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 4l3 3-3 3" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="cat-name">Conversions</div>
+        <div class="cat-sub">1 TOOL</div>
+      </div>
+    </div>
+
+    <div class="sl">Recent activity</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="goTo('s-pr')">
+        <div class="tool-name">Packing repair</div>
+        <div class="tool-desc">Stage-by-stage repair &amp; ring set pricing with markup and export</div>
+        <div class="badge b-active">Open ›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     CALCULATIONS
+════════════════════════════════ -->
+<div id="s-calc" class="screen">
+  <div class="topnav">
+    <div class="brand" onclick="goTo('s-home')"><div class="brand-mark">JT</div><div class="brand-name">JOAKIM'S TOOLS</div></div>
+    <div class="crumbs"><span class="crumb" onclick="goTo('s-home')">Home</span><span class="crumb-sep">›</span><span class="crumb cur">Calculations</span></div>
+    <div class="nav-status"><span class="status-led"></span>SYSTEM OK</div>
+  </div>
+  <div class="body">
+    <div class="page-head">
+      <div><div class="page-title">Calculations</div><div class="page-sub">Engineering calculation tools</div></div>
+      <div class="page-meta">3 ITEMS</div>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="goTo('s-pr')">
+        <div class="tool-name">Packing repair</div>
+        <div class="tool-desc">Repair &amp; ring set costs with markup, diameter tiers and export</div>
+        <div class="badge b-active">Open ›</div>
+      </div>
+      <div class="tool-card disabled">
+        <div class="tool-name">Pressure drop</div>
+        <div class="tool-desc">Calculate pressure drop across stages</div>
+        <div class="badge b-soon">Soon</div>
+      </div>
+      <div class="tool-card disabled">
+        <div class="tool-name">Leakage rate</div>
+        <div class="tool-desc">Estimate leakage per stage configuration</div>
+        <div class="badge b-soon">Soon</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     REFERENCE
+════════════════════════════════ -->
+<div id="s-ref" class="screen">
+  <div class="topnav">
+    <div class="brand" onclick="goTo('s-home')"><div class="brand-mark">JT</div><div class="brand-name">JOAKIM'S TOOLS</div></div>
+    <div class="crumbs"><span class="crumb" onclick="goTo('s-home')">Home</span><span class="crumb-sep">›</span><span class="crumb cur">Reference</span></div>
+    <div class="nav-status"><span class="status-led"></span>SYSTEM OK</div>
+  </div>
+  <div class="body">
+    <div class="page-head">
+      <div><div class="page-title">Reference</div><div class="page-sub">Material data, tolerances and specs</div></div>
+      <div class="page-meta">2 ITEMS</div>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-card disabled"><div class="tool-name">Material specs</div><div class="tool-desc">Standard material properties and grades</div><div class="badge b-soon">Soon</div></div>
+      <div class="tool-card disabled"><div class="tool-name">Torque table</div><div class="tool-desc">Bolt torque values by size and grade</div><div class="badge b-soon">Soon</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     CONVERSIONS
+════════════════════════════════ -->
+<div id="s-conv" class="screen">
+  <div class="topnav">
+    <div class="brand" onclick="goTo('s-home')"><div class="brand-mark">JT</div><div class="brand-name">JOAKIM'S TOOLS</div></div>
+    <div class="crumbs"><span class="crumb" onclick="goTo('s-home')">Home</span><span class="crumb-sep">›</span><span class="crumb cur">Conversions</span></div>
+    <div class="nav-status"><span class="status-led"></span>SYSTEM OK</div>
+  </div>
+  <div class="body">
+    <div class="page-head">
+      <div><div class="page-title">Conversions</div><div class="page-sub">Unit conversion tools</div></div>
+      <div class="page-meta">1 ITEM</div>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-card disabled"><div class="tool-name">Unit converter</div><div class="tool-desc">Pressure, temperature, flow and more</div><div class="badge b-soon">Soon</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PACKING REPAIR
+════════════════════════════════ -->
+<div id="s-pr" class="screen">
+  <div class="topnav">
+    <div class="brand" onclick="goTo('s-home')"><div class="brand-mark">JT</div><div class="brand-name">JOAKIM'S TOOLS</div></div>
+    <div class="crumbs">
+      <span class="crumb" onclick="goTo('s-home')">Home</span><span class="crumb-sep">›</span>
+      <span class="crumb" onclick="goTo('s-calc')">Calculations</span><span class="crumb-sep">›</span>
+      <span class="crumb cur">Packing repair</span>
+    </div>
+    <div class="nav-status"><span class="status-led"></span>LIVE</div>
+  </div>
+  <div class="body">
+    <div class="pr-hdr">
+      <div class="pr-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#F59E0B"/><rect x="12" y="3" width="7" height="7" rx="1.5" fill="#F59E0B"/><rect x="3" y="12" width="7" height="7" rx="1.5" fill="#F59E0B"/><rect x="12" y="12" width="7" height="7" rx="1.5" fill="#F59E0B"/></svg>
+      </div>
+      <div>
+        <div class="pr-title">Packing repair</div>
+        <div class="pr-desc">CALC-001 · stage costs · ring sets · combined output</div>
+      </div>
+      <div class="pr-spec"><div class="pr-spec-l">Module</div><div class="pr-spec-v">v2.3</div></div>
+    </div>
+
+    <div class="cfg-panel">
+      <div class="panel-head"><span class="panel-head-title">Configuration</span><span class="panel-head-id">CFG.01</span></div>
+      <div class="panel-body">
+        <div class="g3">
+          <div class="fl">
+            <div class="fl-label">Cup outer diameter</div>
+            <select id="dia" onchange="onDia()">
+              <option value="s">OD &lt; 80 mm</option>
+              <option value="m">80 mm ≤ OD &lt; 150 mm</option>
+              <option value="l" selected>OD ≥ 150 mm</option>
+              <option value="n">New chamber</option>
+              <option value="c">Custom</option>
+            </select>
+          </div>
+          <div class="fl">
+            <div class="fl-label">Price per cup (€)</div>
+            <input type="number" id="ppc" value="214.06" step="0.01" oninput="onPpcEdit()">
+          </div>
+          <div class="fl">
+            <div class="fl-label">Markup factor</div>
+            <input type="number" id="markup" value="1.35" step="0.01" oninput="calc()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrlbar">
+      <button class="xbtn" onclick="addStage()">+ Stage</button>
+      <button class="xbtn rm" onclick="remStage()">− Stage</button>
+      <button class="tog on" id="btn-int" onclick="togInt()"><span class="dot on" id="pip-int"></span>Intermediate</button>
+      <button class="tog" id="btn-wip" onclick="togWip()"><span class="dot" id="pip-wip"></span>Oil wiper</button>
+    </div>
+
+    <div class="metrics">
+      <div class="met gr"><div class="met-l">Repair</div><div class="met-v" id="m-r">—</div></div>
+      <div class="met bl"><div class="met-l">Ring sets</div><div class="met-v" id="m-rn">—</div></div>
+      <div class="met am"><div class="met-l">Total</div><div class="met-v" id="m-t">—</div></div>
+    </div>
+
+    <!-- Repair table -->
+    <div class="tcard">
+      <div class="th"><span class="th-title">Repair</span><span class="th-id">TBL.01</span></div>
+      <div class="tscroll">
+        <table>
+          <thead><tr>
+            <th style="width:105px">Stage</th>
+            <th class="rc" style="width:68px">Cyl.</th>
+            <th class="rc" style="width:62px">Cups</th>
+            <th class="rc" style="width:76px">Markup</th>
+            <th class="rc" style="width:96px">Price / ea</th>
+            <th class="rr" style="width:88px">Total</th>
+            <th style="width:52px"></th>
+          </tr></thead>
+          <tbody id="b-repair"></tbody>
+        </table>
+      </div>
+      <div class="tcard-footer">
+        <span class="tcard-footer-label">Repair total</span>
+        <span class="tcard-footer-val" id="f-repair">—</span>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <!-- Ring sets table -->
+    <div class="tcard">
+      <div class="th"><span class="th-title">Ring sets</span><span class="th-id">TBL.02</span></div>
+      <div class="tscroll">
+        <table>
+          <thead><tr>
+            <th style="width:105px">Stage</th>
+            <th class="rc" style="width:68px">Cyl.</th>
+            <th class="rc" style="width:116px">Price / ea (€)</th>
+            <th class="rr" style="width:88px">Total</th>
+            <th style="width:52px"></th>
+          </tr></thead>
+          <tbody id="b-rings"></tbody>
+        </table>
+      </div>
+      <div class="tcard-footer">
+        <span class="tcard-footer-label">Ring sets total</span>
+        <span class="tcard-footer-val" id="f-rings">—</span>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <!-- Combined table -->
+    <div class="tcard">
+      <div class="th"><span class="th-title">Repair &amp; parts — combined</span><span class="th-id">TBL.03</span></div>
+      <div class="tscroll">
+        <table>
+          <thead><tr>
+            <th style="width:105px">Stage</th>
+            <th class="rc" style="width:68px">Cyl.</th>
+            <th class="rc" style="width:108px">Price / ea</th>
+            <th class="rr" style="width:88px">Total</th>
+            <th style="width:52px"></th>
+          </tr></thead>
+          <tbody id="b-combined"></tbody>
+        </table>
+      </div>
+      <div class="tcard-footer">
+        <span class="tcard-footer-label">Combined total</span>
+        <span class="tcard-footer-val" id="f-combined">—</span>
+      </div>
+    </div>
+
+    <div class="expbar">
+      <span class="exp-lbl">Output · clipboard</span>
+      <button class="ebtn" onclick="doExport('ext')">Export ext.</button>
+      <button class="ebtn" onclick="doExport('int')">Export int.</button>
+      <span class="toast" id="toast">Copied</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Tier pricing (doubled from list prices) ── */
+  var TIERS = {
+    s: { label: 'OD < 80 mm',            ppc: 105.90 },
+    m: { label: '80 mm ≤ OD < 150 mm',   ppc: 166.72 },
+    l: { label: 'OD ≥ 150 mm',           ppc: 214.06 },
+    n: { label: 'New chamber',            ppc: 557.46 },
+    c: { label: 'Custom',                 ppc: null   }
+  };
+
+  /* ── State ── */
+  var stages = [
+    { label: 'Stage 1', cyl: 1, cups: 1, rp: 3000, repOvr: null, rngOvr: null, muOvr: null },
+    { label: 'Stage 2', cyl: 2, cups: 1, rp: 3000, repOvr: null, rngOvr: null, muOvr: null },
+    { label: 'Stage 3', cyl: 3, cups: 2, rp: 3350, repOvr: null, rngOvr: null, muOvr: null }
+  ];
+  var intOn = true,  wipOn = false;
+  var intCyl = 6,    intCups = 0.5,  intRp = 1400,  intRepOvr = null, intRngOvr = null, intMuOvr = null;
+  var wipCyl = 6,    wipCups = 0.5,  wipRp = 1200,  wipRepOvr = null, wipRngOvr = null, wipMuOvr = null;
+
+  /* ── Navigation ── */
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    if (id === 's-pr') calc();
+  }
+
+  /* ── Diameter tier ── */
+  function onDia() {
+    var k = document.getElementById('dia').value;
+    if (k !== 'c') document.getElementById('ppc').value = TIERS[k].ppc.toFixed(2);
+    calc();
+  }
+  function onPpcEdit() { document.getElementById('dia').value = 'c'; calc(); }
+
+  /* ── Toggles ── */
+  function togInt() {
+    intOn = !intOn;
+    document.getElementById('pip-int').className = 'dot' + (intOn ? ' on' : '');
+    document.getElementById('btn-int').className  = 'tog' + (intOn ? ' on' : '');
+    calc();
+  }
+  function togWip() {
+    wipOn = !wipOn;
+    document.getElementById('pip-wip').className = 'dot' + (wipOn ? ' on' : '');
+    document.getElementById('btn-wip').className  = 'tog' + (wipOn ? ' on' : '');
+    calc();
+  }
+
+  /* ── Stage management ── */
+  function addStage() {
+    var n = stages.length + 1;
+    stages.push({ label: 'Stage ' + n, cyl: n, cups: 1, rp: 3000, repOvr: null, rngOvr: null, muOvr: null });
+    calc();
+  }
+  function remStage() { if (stages.length > 1) { stages.pop(); calc(); } }
+
+  /* ── Formatting ── */
+  function fmt(n) { return Math.round(n).toLocaleString('de-DE') + '\u00a0\u20ac'; }
+
+  /* ── Markup style ── */
+  function checkMuStyle() {
+    var any = stages.some(function(s) { return s.muOvr !== null; });
+    if (!any && intOn) any = intMuOvr !== null;
+    if (!any && wipOn) any = wipMuOvr !== null;
+    var el = document.getElementById('markup');
+    if (any) el.classList.add('wi'); else el.classList.remove('wi');
+  }
+
+  /* ── Main calc ── */
+  function calc() {
+    var ppc = parseFloat(document.getElementById('ppc').value)    || 0;
+    var gmu = parseFloat(document.getElementById('markup').value) || 1;
+    var bR  = document.getElementById('b-repair');
+    var bRn = document.getElementById('b-rings');
+    var bC  = document.getElementById('b-combined');
+    if (!bR) return;
+    bR.innerHTML = ''; bRn.innerHTML = ''; bC.innerHTML = '';
+    var rT = 0, rnT = 0, cT = 0;
+
+    function row(lbl, cyl, cups, rp, repOvr, rngOvr, muOvr, idx, isSpc) {
+      var mu      = muOvr  !== null ? muOvr  : gmu;
+      var calcPea = ppc * mu * cups;
+      var repPea  = repOvr !== null ? repOvr : calcPea;
+      var rngPea  = rngOvr !== null ? rngOvr : rp;
+      var rt = repPea * cyl, rnt = rngPea * cyl, cpea = repPea + rngPea, ct = cpea * cyl;
+      rT += rt; rnT += rnt; cT += ct;
+
+      var ci   = isSpc ? 'data-id="' + idx + '"' : 'data-i="' + idx + '"';
+      var fn   = isSpc ? 'uS' : 'uStg';
+      var repA = repOvr !== null, rngA = rngOvr !== null, muA = muOvr !== null, bothA = repA || rngA || muA;
+      var safe = lbl.replace(/"/g, '&quot;');
+
+      /* Repair row */
+      var rTr = document.createElement('tr');
+      rTr.innerHTML =
+        '<td><input class="ni nm" type="text" value="' + safe + '" ' + ci + ' data-f="label" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni" type="number" value="' + cyl + '" min="1" step="1" ' + ci + ' data-f="cyl" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni" type="number" value="' + cups + '" min="0.5" step="0.5" ' + ci + ' data-f="cups" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni' + (muA ? ' ia' : '') + '" type="number" value="' + mu.toFixed(2) + '" min="0.01" step="0.01" ' + ci + ' data-f="muOvr" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni' + (repA ? ' wa' : '') + '" type="number" value="' + Math.round(repPea) + '" step="1" ' + ci + ' data-f="repOvr" oninput="' + fn + '(this)"></td>' +
+        '<td class="tv">' + fmt(rt) + '</td>' +
+        '<td style="text-align:right;padding-right:.9rem"><button class="rb' + (repA || muA ? ' on' : '') + '" onclick="' + (isSpc ? 'rSRep' : 'rStgRep') + '(this)" ' + ci + '>reset</button></td>';
+      bR.appendChild(rTr);
+
+      /* Ring sets row */
+      var rnTr = document.createElement('tr');
+      rnTr.innerHTML =
+        '<td><input class="ni nm" type="text" value="' + safe + '" ' + ci + ' data-f="label" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni" type="number" value="' + cyl + '" min="1" step="1" ' + ci + ' data-f="cyl" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center"><input class="ni' + (rngA ? ' wa' : '') + '" type="number" value="' + Math.round(rngPea) + '" step="50" ' + ci + ' data-f="rngOvr" oninput="' + fn + '(this)"></td>' +
+        '<td class="tv">' + fmt(rnt) + '</td>' +
+        '<td style="text-align:right;padding-right:.9rem"><button class="rb' + (rngA ? ' on' : '') + '" onclick="' + (isSpc ? 'rSRng' : 'rStgRng') + '(this)" ' + ci + '>reset</button></td>';
+      bRn.appendChild(rnTr);
+
+      /* Combined row */
+      var cTr = document.createElement('tr');
+      cTr.innerHTML =
+        '<td><input class="ni nm" type="text" value="' + safe + '" ' + ci + ' data-f="label" oninput="' + fn + '(this)"></td>' +
+        '<td style="text-align:center;font-weight:600;color:#F3F4F6;font-family:monospace">' + cyl + '</td>' +
+        '<td style="text-align:center;font-family:monospace;color:#94A3B8">' + fmt(cpea) + '</td>' +
+        '<td class="tv">' + fmt(ct) + '</td>' +
+        '<td style="text-align:right;padding-right:.9rem"><button class="rb' + (bothA ? ' on' : '') + '" onclick="' + (isSpc ? 'rSBoth' : 'rStgBoth') + '(this)" ' + ci + '>reset</button></td>';
+      bC.appendChild(cTr);
+    }
+
+    stages.forEach(function(s, i) { row(s.label, s.cyl, s.cups, s.rp, s.repOvr, s.rngOvr, s.muOvr, i, false); });
+    if (intOn) row('Interm.',    intCyl, intCups, intRp, intRepOvr, intRngOvr, intMuOvr, 'int', true);
+    if (wipOn) row('Oil wiper',  wipCyl, wipCups, wipRp, wipRepOvr, wipRngOvr, wipMuOvr, 'wip', true);
+
+    document.getElementById('f-repair').textContent   = fmt(rT);
+    document.getElementById('f-rings').textContent    = fmt(rnT);
+    document.getElementById('f-combined').textContent = fmt(cT);
+    document.getElementById('m-r').textContent        = fmt(rT);
+    document.getElementById('m-rn').textContent       = fmt(rnT);
+    document.getElementById('m-t').textContent        = fmt(rT + rnT);
+    checkMuStyle();
+  }
+
+  /* ── Input handlers ── */
+  function uStg(el) {
+    var i = parseInt(el.dataset.i), f = el.dataset.f, v = el.value;
+    var g = parseFloat(document.getElementById('markup').value) || 1;
+    if (f === 'label') stages[i].label = v;
+    else if (f === 'repOvr') { var n = parseFloat(v); stages[i].repOvr = isNaN(n) ? null : n; calc(); }
+    else if (f === 'rngOvr') { var n = parseFloat(v); stages[i].rngOvr = isNaN(n) ? null : n; calc(); }
+    else if (f === 'muOvr')  { var n = parseFloat(v); stages[i].muOvr  = (isNaN(n) || Math.abs(n - g) < 0.0001) ? null : n; calc(); }
+    else { stages[i][f] = parseFloat(v) || 0; calc(); }
+  }
+  function uS(el) {
+    var id = el.dataset.id, f = el.dataset.f, v = el.value;
+    var g  = parseFloat(document.getElementById('markup').value) || 1;
+    function ap(n, fn) { var p = parseFloat(n); fn(isNaN(p) ? null : p); }
+    if (id === 'int') {
+      if      (f === 'cyl')    intCyl    = parseFloat(v) || 0;
+      else if (f === 'cups')   intCups   = parseFloat(v) || 0;
+      else if (f === 'repOvr') ap(v, function(x) { intRepOvr = x; });
+      else if (f === 'rngOvr') ap(v, function(x) { intRngOvr = x; });
+      else if (f === 'muOvr')  { var n = parseFloat(v); intMuOvr = (isNaN(n) || Math.abs(n - g) < 0.0001) ? null : n; }
+    } else {
+      if      (f === 'cyl')    wipCyl    = parseFloat(v) || 0;
+      else if (f === 'cups')   wipCups   = parseFloat(v) || 0;
+      else if (f === 'repOvr') ap(v, function(x) { wipRepOvr = x; });
+      else if (f === 'rngOvr') ap(v, function(x) { wipRngOvr = x; });
+      else if (f === 'muOvr')  { var n = parseFloat(v); wipMuOvr = (isNaN(n) || Math.abs(n - g) < 0.0001) ? null : n; }
+    }
+    calc();
+  }
+
+  /* ── Reset handlers ── */
+  function rStgRep(b)  { var i = parseInt(b.dataset.i); stages[i].repOvr = null; stages[i].muOvr = null; calc(); }
+  function rStgRng(b)  { stages[parseInt(b.dataset.i)].rngOvr = null; calc(); }
+  function rStgBoth(b) { var i = parseInt(b.dataset.i); stages[i].repOvr = null; stages[i].rngOvr = null; stages[i].muOvr = null; calc(); }
+  function rSRep(b)    { if (b.dataset.id === 'int') { intRepOvr = null; intMuOvr = null; } else { wipRepOvr = null; wipMuOvr = null; } calc(); }
+  function rSRng(b)    { if (b.dataset.id === 'int') intRngOvr = null; else wipRngOvr = null; calc(); }
+  function rSBoth(b)   { if (b.dataset.id === 'int') { intRepOvr = null; intRngOvr = null; intMuOvr = null; } else { wipRepOvr = null; wipRngOvr = null; wipMuOvr = null; } calc(); }
+
+  /* ── Export ── */
+  function doExport(mode) {
+    var ppc = parseFloat(document.getElementById('ppc').value)    || 0;
+    var gmu = parseFloat(document.getElementById('markup').value) || 1;
+    var isExt = (mode === 'ext'), T = '\t', N = '\n', L = [];
+    var dk = document.getElementById('dia').value;
+    var tl = TIERS[dk] ? TIERS[dk].label : 'Custom';
+
+    if (isExt) { L.push('Packing repair \u2014 customer offer'); L.push(''); }
+    else { L.push('Packing repair \u2014 internal'); L.push('Diameter tier\t' + tl); L.push('Price per cup (\u20ac)\t' + ppc.toFixed(2)); L.push('Global markup\t' + gmu); L.push(''); }
+
+    var rT = 0, rnT = 0, cT = 0;
+    function rl(lbl, cyl, cups, repOvr, muOvr) {
+      var mu = muOvr !== null ? muOvr : gmu;
+      var pea = repOvr !== null ? repOvr : ppc * mu * cups;
+      var tot = pea * cyl; rT += tot;
+      if (isExt) L.push(lbl + T + cyl + T + Math.round(pea) + T + Math.round(tot));
+      else L.push(lbl + T + cyl + T + cups + T + mu.toFixed(2) + T + Math.round(pea) + T + Math.round(tot) + (repOvr !== null ? T + '[custom price]' : muOvr !== null ? T + '[custom markup]' : ''));
+    }
+    function rln(lbl, cyl, rp, rngOvr) {
+      var pea = rngOvr !== null ? rngOvr : rp;
+      var tot = pea * cyl; rnT += tot;
+      L.push(lbl + T + cyl + T + Math.round(pea) + T + Math.round(tot) + (rngOvr !== null && !isExt ? T + '[custom]' : ''));
+    }
+    function cl(lbl, cyl, cups, rp, repOvr, rngOvr, muOvr) {
+      var mu  = muOvr !== null ? muOvr : gmu;
+      var pea = (repOvr !== null ? repOvr : ppc * mu * cups) + (rngOvr !== null ? rngOvr : rp);
+      var tot = pea * cyl; cT += tot;
+      L.push(lbl + T + cyl + T + Math.round(pea) + T + Math.round(tot));
+    }
+
+    L.push('REPAIR');
+    if (isExt) L.push('Stage\tCyl.\tPrice/ea(\u20ac)\tTotal(\u20ac)');
+    else       L.push('Stage\tCyl.\tCups\tMarkup\tPrice/ea(\u20ac)\tTotal(\u20ac)');
+    stages.forEach(function(s) { rl(s.label, s.cyl, s.cups, s.repOvr, s.muOvr); });
+    if (intOn) rl('Interm.',   intCyl, intCups, intRepOvr, intMuOvr);
+    if (wipOn) rl('Oil wiper', wipCyl, wipCups, wipRepOvr, wipMuOvr);
+    L.push('Total' + (isExt ? T + T : T + T + T + T) + T + Math.round(rT)); L.push('');
+
+    L.push('RING SETS'); L.push('Stage\tCyl.\tPrice/ea(\u20ac)\tTotal(\u20ac)');
+    stages.forEach(function(s) { rln(s.label, s.cyl, s.rp, s.rngOvr); });
+    if (intOn) rln('Interm.',   intCyl, intRp, intRngOvr);
+    if (wipOn) rln('Oil wiper', wipCyl, wipRp, wipRngOvr);
+    L.push('Total\t\t\t' + Math.round(rnT)); L.push('');
+
+    L.push('REPAIR & PARTS'); L.push('Stage\tCyl.\tPrice/ea(\u20ac)\tTotal(\u20ac)');
+    stages.forEach(function(s) { cl(s.label, s.cyl, s.cups, s.rp, s.repOvr, s.rngOvr, s.muOvr); });
+    if (intOn) cl('Interm.',   intCyl, intCups, intRp, intRepOvr, intRngOvr, intMuOvr);
+    if (wipOn) cl('Oil wiper', wipCyl, wipCups, wipRp, wipRepOvr, wipRngOvr, wipMuOvr);
+    L.push('Total\t\t\t' + Math.round(cT));
+
+    navigator.clipboard.writeText(L.join(N)).then(function() {
+      var t = document.getElementById('toast');
+      t.style.display = 'inline-block';
+      setTimeout(function() { t.style.display = 'none'; }, 1800);
+    });
+  }
+</script>
+</body>
+</html>
