@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pappaledighet – Semesterkalkylator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle { color: #718096; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #718096;
+      margin-bottom: 1rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #4a5568;
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="number"], input[type="date"] {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+      background: #f7fafc;
+    }
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: #667eea;
+    }
+    .slider-val {
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-width: 2.5rem;
+      text-align: right;
+      color: #2d3748;
+    }
+
+    .result-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+    }
+
+    .result-card h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 1rem;
+    }
+
+    .result-main {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .result-days {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .result-unit {
+      font-size: 1.1rem;
+      font-weight: 500;
+      padding-bottom: 0.5rem;
+      opacity: 0.85;
+    }
+
+    .result-sub {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-bottom: 1.5rem;
+    }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .bk-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+    .bk-label { font-size: 0.75rem; opacity: 0.75; margin-bottom: 0.2rem; }
+    .bk-value { font-size: 1.05rem; font-weight: 700; }
+
+    .warning {
+      margin-top: 1rem;
+      background: rgba(255,200,100,0.25);
+      border: 1px solid rgba(255,200,100,0.5);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .gap-bar-wrap {
+      margin-top: 1.25rem;
+    }
+    .gap-bar-label {
+      font-size: 0.75rem;
+      opacity: 0.75;
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .gap-bar-bg {
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .gap-bar-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 99px;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<div style="max-width:900px;margin:0 auto 1.5rem;">
+  <h1>Pappaledighet – Semesterkalkylator</h1>
+  <p class="subtitle">Räkna ut hur många semesterdagar du behöver sälja för att nå din vanliga lön.</p>
+</div>
+
+<div class="grid">
+
+  <!-- Ledighetperiod -->
+  <div class="card">
+    <h2>Ledighetperiod</h2>
+    <div class="field">
+      <label>Startdatum</label>
+      <input type="date" id="startDate" value="2026-06-29">
+    </div>
+    <div class="field">
+      <label>Slutdatum</label>
+      <input type="date" id="endDate" value="2026-08-31">
+    </div>
+  </div>
+
+  <!-- Lön & ersättning -->
+  <div class="card">
+    <h2>Lön &amp; ersättning</h2>
+    <div class="field">
+      <label>Månadslön (kr)</label>
+      <input type="number" id="monthlySalary" value="52166">
+    </div>
+    <div class="field">
+      <label>Arbetsgivarens tillägg (% av månadslön)</label>
+      <input type="number" id="employerPct" value="10" min="0" max="100" step="0.1">
+    </div>
+    <div class="field">
+      <label>Semesterdagsvärde (kr)</label>
+      <input type="number" id="vacDayVal" value="2816.964" step="0.001">
+    </div>
+  </div>
+
+  <!-- Föräldrapenning -->
+  <div class="card">
+    <h2>Föräldrapenning</h2>
+    <div class="field">
+      <label>Normalbelopp per dag (kr)</label>
+      <input type="number" id="normalRate" value="1259">
+    </div>
+    <div class="field">
+      <label>Lägstanivå per dag (kr)</label>
+      <input type="number" id="minRate" value="180">
+    </div>
+  </div>
+
+  <!-- Tillgängliga dagar -->
+  <div class="card">
+    <h2>Tillgängliga dagar</h2>
+    <div class="field">
+      <label>Semesterdagar att sälja (max)</label>
+      <div class="slider-row">
+        <input type="range" id="vacSlider" min="0" max="38" value="38" step="1">
+        <span class="slider-val" id="vacSliderVal">38</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tillgängliga normalbelopps-dagar</label>
+      <input type="number" id="normalDaysAvail" value="86">
+    </div>
+    <div class="field">
+      <label>Tillgängliga lägstanivå-dagar</label>
+      <input type="number" id="minDaysAvail" value="70">
+    </div>
+  </div>
+
+  <!-- Resultat -->
+  <div class="result-card" id="resultCard">
+    <h2>Resultat</h2>
+    <div class="result-main">
+      <div class="result-days" id="rDays">–</div>
+      <div class="result-unit">semesterdagar att sälja</div>
+    </div>
+    <div class="result-sub" id="rSub"></div>
+
+    <div class="breakdown" id="breakdown"></div>
+
+    <div class="gap-bar-wrap">
+      <div class="gap-bar-label">
+        <span>Täckning av normallön</span>
+        <span id="coveragePct">–</span>
+      </div>
+      <div class="gap-bar-bg">
+        <div class="gap-bar-fill" id="gapBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="warning" id="warnings" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function workdaysInRange(start, end) {
+    let count = 0;
+    let d = new Date(start);
+    while (d <= end) {
+      const dow = d.getDay();
+      if (dow !== 0 && dow !== 6) count++;
+      d.setDate(d.getDate() + 1);
+    }
+    return count;
+  }
+
+  function totalDaysInRange(start, end) {
+    return Math.round((end - start) / 86400000) + 1;
+  }
+
+  // Monthly salary → salary for a period given working days
+  function salaryForPeriod(monthly, workdays) {
+    // Average ~21.67 working days/month
+    return monthly * workdays / 21.67;
+  }
+
+  function monthsInRange(start, end) {
+    const ms = end - start + 86400000;
+    return ms / (1000 * 60 * 60 * 24 * 30.4375);
+  }
+
+  function calc() {
+    const start = new Date($('startDate').value);
+    const end   = new Date($('endDate').value);
+    if (isNaN(start) || isNaN(end) || end < start) return;
+
+    const monthly      = parseFloat($('monthlySalary').value) || 0;
+    const empPct       = parseFloat($('employerPct').value) / 100 || 0;
+    const vacVal       = parseFloat($('vacDayVal').value) || 0;
+    const normalRate   = parseFloat($('normalRate').value) || 0;
+    const minRate      = parseFloat($('minRate').value) || 0;
+    const maxVacSell   = parseInt($('vacSlider').value);
+    const normalAvail  = parseInt($('normalDaysAvail').value) || 0;
+    const minAvail     = parseInt($('minDaysAvail').value) || 0;
+
+    const totalDays    = totalDaysInRange(start, end);
+    const weekdays     = workdaysInRange(start, end);
+    const weekendDays  = totalDays - weekdays;
+    const months       = monthsInRange(start, end);
+
+    // Normal salary for this period
+    const targetSalary = salaryForPeriod(monthly, weekdays);
+
+    // Fixed income sources
+    const empSupp      = monthly * empPct * months;
+    const fpNormal     = Math.min(normalAvail, weekdays) * normalRate;
+    const fpMin        = Math.min(minAvail, weekendDays) * minRate;
+    const fixedIncome  = empSupp + fpNormal + fpMin;
+
+    const gap          = targetSalary - fixedIncome;
+    const daysNeeded   = Math.ceil(Math.max(0, gap) / vacVal);
+    const daysToSell   = Math.min(daysNeeded, maxVacSell);
+    const incomeWithVac = fixedIncome + daysToSell * vacVal;
+    const coverage     = Math.min(100, (incomeWithVac / targetSalary) * 100);
+
+    // Render
+    $('rDays').textContent = daysNeeded <= 0 ? '0' : daysToSell;
+    $('rSub').textContent  = daysNeeded <= 0
+      ? 'Du klarar din normallön utan att sälja semesterdagar!'
+      : daysNeeded > maxVacSell
+        ? `Du behöver ${daysNeeded} dagar men har bara ${maxVacSell} att sälja. Differens: ${fmt(targetSalary - incomeWithVac)} kr.`
+        : `Säljer du ${daysToSell} dag${daysToSell !== 1 ? 'ar' : ''} hamnar du på ${fmt(incomeWithVac)} kr av ${fmt(targetSalary)} kr.`;
+
+    $('breakdown').innerHTML = `
+      <div class="bk-item"><div class="bk-label">Normallön perioden</div><div class="bk-value">${fmt(targetSalary)} kr</div></div>
+      <div class="bk-item"><div class="bk-label">Arbetsgivar­tillägg</div><div class="bk-value">${fmt(empSupp)} kr</div></div>
+      <div class="bk-item"><div class="bk-label">FP normalbelopp (${Math.min(normalAvail,weekdays)} dagar)</div><div class="bk-value">${fmt(fpNormal)} kr</div></div>
+      <div class="bk-item"><div class="bk-label">FP lägstanivå (${Math.min(minAvail,weekendDays)} dagar)</div><div class="bk-value">${fmt(fpMin)} kr</div></div>
+      <div class="bk-item"><div class="bk-label">Semesterdagar (${daysToSell} st)</div><div class="bk-value">${fmt(daysToSell * vacVal)} kr</div></div>
+      <div class="bk-item"><div class="bk-label">Vardagar / helgdagar</div><div class="bk-value">${weekdays} / ${weekendDays}</div></div>
+    `;
+
+    $('coveragePct').textContent = coverage.toFixed(1) + '%';
+    $('gapBar').style.width = coverage + '%';
+
+    // Warnings
+    const warns = [];
+    if (normalAvail < weekdays) warns.push(`Du har ${normalAvail} normalbelopps-dagar men perioden har ${weekdays} vardagar – ${weekdays - normalAvail} dagar täcks ej av FP.`);
+    if (minAvail < weekendDays) warns.push(`Du har ${minAvail} lägstanivå-dagar men perioden har ${weekendDays} helgdagar – ${weekendDays - minAvail} dagar täcks ej.`);
+    if (daysNeeded > maxVacSell) warns.push(`Du behöver ${daysNeeded} semesterdagar men har bara ${maxVacSell} – ett gap på ${fmt(targetSalary - incomeWithVac)} kr kvarstår.`);
+
+    const wEl = $('warnings');
+    if (warns.length) {
+      wEl.innerHTML = warns.map(w => `⚠️ ${w}`).join('<br>');
+      wEl.style.display = 'block';
+    } else {
+      wEl.style.display = 'none';
+    }
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('sv-SE');
+  }
+
+  // Sync slider
+  $('vacSlider').addEventListener('input', () => {
+    $('vacSliderVal').textContent = $('vacSlider').value;
+    calc();
+  });
+
+  // Listen to all inputs
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+
+  calc();
+</script>
+</body>
+</html>
